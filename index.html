@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HX-CORP - ADMIN</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-dark: #05070f;
+      --bg-card: #0c0f1d;
+      --neon-cyan: #00f0ff;
+      --neon-green: #39ff14;
+      --neon-pink: #ff007f;
+      --border-line: 1px solid rgba(0, 240, 255, 0.15);
+      --top-light-glow: 0 -8px 20px rgba(0, 240, 255, 0.5), 0 -2px 6px rgba(0, 240, 255, 0.8);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Hind Siliguri', 'Poppins', sans-serif; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #e2e8f0;
+      padding: 25px 15px;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 99999 !important;
+      pointer-events: none;
+    }
+
+    .container { max-width: 850px; margin: 0 auto; position: relative; z-index: 10; }
+
+    .top-header, .control-box, .menu- {
+      background: var(--bg-card);
+      border-radius: 8px;
+      box-shadow: var(--top-light-glow);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 25px;
+    }
+
+    .top-header::before, .control-box::before, .menu-::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: var(--neon-cyan);
+        box-shadow: 0 0 10px rgba(0, 240, 255, 1);
+        z-index: 2;
+    }
+
+    .top-header {
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .panel-title { font-size: 1.4rem; font-weight: 700; color: #fff; }
+    .panel-title span { color: var(--neon-cyan); }
+    #liveClock { font-size: 13px; color: var(--neon-cyan); }
+
+    .master-navigation {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+    
+    @media (max-width: 768px) { .master-navigation { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .master-navigation { grid-template-columns: 1fr; } }
+
+    .menu- {
+      padding: 15px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .menu- i { font-size: 1.6rem; color: rgba(255,255,255,0.4); transition: all 0.3s; }
+    .menu- span { font-size: 13px; font-weight: 700; color: #94a3b8; letter-spacing: 0.5px; }
+    
+    .menu-.active-menu { border-color: var(--neon-cyan); }
+    .menu-.active-menu i { color: var(--neon-cyan); text-shadow: 0 0 10px rgba(0, 240, 255, 0.4); }
+    .menu-.active-menu span { color: #fff; }
+
+    .section-window { display: none; }
+    .section-window.active-window { display: block; }
+
+    .control-box { padding: 25px; }
+    .control-box h3 {
+      font-size: 1.2rem; color: #fff; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;
+    }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; color: var(--neon-cyan); margin-bottom: 6px; font-weight: 600; }
+    
+    .input-field {
+      width: 100%; padding: 12px; background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.1); color: #fff; font-size: 14px; border-radius: 6px;
+      transition: all 0.3s;
+      box-shadow: 0 -2px 5px rgba(0, 240, 255, 0.1);
+    }
+    .input-field:focus { outline: none; border-color: var(--neon-cyan); box-shadow: 0 -4px 10px rgba(0, 240, 255, 0.5); }
+
+    .slider-box { background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05); }
+    .slider-text { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
+    .custom-slider { -webkit-appearance: none; width: 100%; height: 6px; background: #1a1c23; border-radius: 3px; outline: none; }
+    .custom-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: var(--neon-cyan); border-radius: 50%; cursor: pointer; }
+
+    .submit- {
+      width: 100%; padding: 12px; background: transparent; border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan); font-weight: bold; font-size: 14px; border-radius: 6px;
+      cursor: pointer; transition: all 0.3s; margin-top: 10px;
+    }
+    .submit-:hover { background: var(--neon-cyan); color: #000; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4); }
+    .-orange { border-color: #ffaa00; color: #ffaa00; }
+    .-orange:hover { background: #ffaa00; color: #000; box-shadow: 0 0 15px rgba(255, 170, 0, 0.4); }
+    .-pink { border-color: var(--neon-pink); color: var(--neon-pink); }
+    .-pink:hover { background: var(--neon-pink); color: #fff; box-shadow: 0 0 15px rgba(255, 0, 127, 0.4); }
+
+    .action-row { display: flex; gap: 10px; margin-top: 10px; }
+
+    .user-list-container { display: grid; grid-template-columns: 1fr; gap: 15px; max-height: 450px; overflow-y: auto; padding-right: 5px; margin-top: 20px; }
+    .user-list-container::-webkit-scrollbar { width: 4px; }
+    .user-list-container::-webkit-scrollbar-thumb { background: var(--neon-cyan); }
+
+    .user-card {
+      background: #0d1122; border-left: 4px solid var(--neon-cyan); padding: 15px;
+      border-top: var(--border-line); border-right: var(--border-line); border-bottom: var(--border-line); border-radius: 0 6px 6px 0;
+      position: relative; transition: all 0.3s;
+    }
+    .user-card:hover { transform: translateX(4px); background: #131830; }
+    .user-card.status-inactive { border-left-color: var(--neon-pink); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .card-username { font-size: 15px; font-weight: 700; color: #fff; word-break: break-all; padding-right: 10px; }
+    
+    .status-badge { font-size: 11px; padding: 2px 8px; font-weight: bold; border-radius: 4px; }
+    .badge-active { background: rgba(57, 255, 20, 0.1); color: var(--neon-green); border: 1px solid var(--neon-green); }
+    .badge-inactive { background: rgba(255, 0, 127, 0.1); color: var(--neon-pink); border: 1px solid var(--neon-pink); }
+
+    .card-details { display: grid; grid-template-columns: 1fr; gap: 8px; font-size: 13px; color: #94a3b8; }
+    .detail-item span { color: #fff; font-weight: 600; }
+
+    .card-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px; }
+    .action- { background: transparent; border: none; font-size: 12px; cursor: pointer; font-weight: bold; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; }
+    .-edit { color: var(--neon-cyan); border: 1px solid rgba(0, 240, 255, 0.2); }
+    .-edit:hover { background: rgba(0, 240, 255, 0.1); }
+    .-delete { color: var(--neon-pink); border: 1px solid rgba(255, 0, 127, 0.2); }
+    .-delete:hover { background: rgba(255, 0, 127, 0.1); }
+    
+    /* নতুন কপি বাটনের স্টাইল */
+    .-copy { color: #39ff14; border: 1px solid rgba(57, 255, 20, 0.2); }
+    .-copy:hover { background: rgba(57, 255, 20, 0.1); }
+
+    .cancel--text { color: #ffaa00; display: none; margin-top: 15px; text-align: center; font-size: 14px; cursor: pointer; font-weight: bold; }
+
+    /* ─── কাস্টম অ্যালার্ট ডায়ালগ বক্সের স্টাইলসমূহ ─── */
+    .custom-alert-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(5, 7, 15, 0.85); display: flex; justify-content: center;
+      align-items: center; z-index: 100000; opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease; backdrop-filter: blur(5px);
+    }
+    .custom-alert-overlay.show { opacity: 1; pointer-events: auto; }
+    .custom-alert-box {
+      background: #0c0f1d; width: 90%; max-width: 380px; padding: 25px;
+      border-radius: 12px; border: 1px solid var(--neon-cyan);
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.3); text-align: center;
+      transform: scale(0.7); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .custom-alert-overlay.show .custom-alert-box { transform: scale(1); }
+    .custom-alert-img {
+      width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 15px auto;
+      border: 2px solid var(--neon-pink); box-shadow: 0 0 15px rgba(255, 0, 127, 0.5);
+      object-fit: cover; display: block;
+    }
+    .custom-alert-header { font-size: 16px; font-weight: bold; color: #fff; margin-bottom: 8px; letter-spacing: 0.5px; }
+    .custom-alert-msg { font-size: 14px; color: #cbd5e1; margin-bottom: 8px; line-height: 1.5; white-space: pre-line; }
+    .custom-alert-footer { font-size: 12px; color: var(--neon-cyan); font-weight: bold; margin-bottom: 20px; letter-spacing: 0.5px; }
+    .custom-alert- {
+      padding: 10px 30px; background: transparent; border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan); font-weight: bold; font-size: 14px; border-radius: 6px;
+      cursor: pointer; transition: all 0.2s; width: 100%;
+    }
+    .custom-alert-:hover { background: var(--neon-cyan); color: #000; box-shadow: 0 0 10px rgba(0, 240, 255, 0.4); }
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<div id="customAlertOverlay" class="custom-alert-overlay">
+    <div class="custom-alert-box">
+       
+
+
+
+
+ <img src="https://i.postimg.cc/0jQx9R7q/Picsart-26-02-04-10-08-41-111.jpg"
+
+
+
+
+
+
+ alt="Logo" class="custom-alert-img">
+        
+
+
+
+
+<div class="custom-alert-header">𝐖𝐄𝐋𝐂𝐎𝐌𝐄 𝐓𝐎 𝐇𝐗-𝐂𝐎𝐑𝐏</div>
+        <div id="customAlertMsg" class="custom-alert-msg">মেসেজ</div>
+        <div class="custom-alert-footer"></div>
+        <button class="custom-alert-" onclick="closeCustomAlert()">OK</button>
+    </div>
+</div>
+
+<div class="container">
+
+
+
+    
+  
+    
+      
+          <header class="top-header">
+        <div class="panel-title">HX-CORP <span>ADMIN PANEL </span></div>
+        <div id="liveClock">𝐋𝐎𝐃𝐈𝐍𝐆...</div>
+    </header>
+
+   
+    
+     
+      
+       
+         <nav class="master-navigation">
+        <div id="-add" class="menu- active-menu" onclick="switchTab('add')">
+            <i class="fas fa-user-plus"></i>
+            <span>1. Add User</span>
+        </div>
+        <div id="-control" class="menu-" onclick="switchTab('control')">
+            <i class="fas fa-users-viewfinder"></i>
+            <span>2. All User Control</span>
+        </div>
+        <div id="-apk" class="menu-" onclick="switchTab('apk')">
+            <i class="fas fa-cloud-arrow-up"></i>
+            <span>3. APK  System</span>
+        </div>
+        <div id="-generator" class="menu-" onclick="switchTab('generator')">
+            <i class="fas fa-key"></i>
+            <span>4. Key Generator System</span>
+        </div>
+    </nav>
+
+    <div id="view-add" class="section-window active-window">
+        <div class="control-box">
+            <h3 id="form-title"><i class="fas fa-user-plus" style="color:var(--neon-cyan)"></i> Add User</h3>
+            <input type="hidden" id="oldUsername" value="">
+            <input type="hidden" id="editMode" value="false">
+            
+            <div class="input-group">
+                <label> (Username)</label>
+                <input type="text" id="username" class="input-field" placeholder="Enter">
+            </div>
+            <div class="input-group">
+                <label> (Password)</label>
+                <input type="text" id="password" class="input-field" placeholder="Enter">
+            </div>
+            <div class="input-group">
+                <label> (Expiry Date)</label>
+                <input type="date" id="expDate" class="input-field">
+            </div>
+            <div class="input-group">
+                <label> (Devies)</label>
+                <div class="slider-box">
+                    <div class="slider-text">
+                        <span>Select:</span>
+                        <span id="sliderValue" style="color:var(--neon-cyan); font-weight:bold;">1 Device</span>
+                    </div>
+                    <input type="range" id="deviceAccess" min="1" max="11" value="1" class="custom-slider" oninput="updateSliderText(this.value)">
+                </div>
+            </div>
+            <div class="input-group">
+                <label> (Status)</label>
+                <select id="status" class="input-field">
+                    <option value="active">Active </option>
+                    <option value="inactive">Inactive </option>
+                </select>
+            </div>
+            <button id="submit-" class="submit-" onclick="saveUser()"> Save</button>
+            <div id="cancel-" class="cancel--text" onclick="resetForm()">Reset Device</div>
+        </div>
+    </div>
+
+    <div id="view-control" class="section-window">
+        <div class="control-box">
+            <h3><i class="fas fa-users" style="color:var(--neon-cyan)"></i> All User Control </h3>
+            <div id="userMatrixBox" class="user-list-container"></div>
+        </div>
+    </div>
+
+    <div id="view-apk" class="section-window">
+        <div class="control-box">
+            <h3><i class="fas fa-refresh" style="color:#ffaa00"></i> Apk Update System </h3>
+            <div class="input-group">
+                <label> (App Version)</label>
+                <input type="text" id="appVersion" class="input-field" placeholder=": v1.0.0">
+            </div>
+            <div class="input-group">
+                <label> ( Link)</label>
+                <input type="url" id="updateLink" class="input-field" placeholder="https://...">
+            </div>
+            <button class="submit- -orange" onclick="saveApp()"> Save </button>
+        </div>
+    </div>
+
+    <div id="view-generator" class="section-window">
+        <div class="control-box">
+            <h3 id="key-form-title"><i class="fas fa-key" style="color:var(--neon-pink)"></i> KEY GENERATOR SYSTEM</h3>
+            
+            <input type="hidden" id="keyEditMode" value="false">
+            <input type="hidden" id="oldKeyId" value="">
+
+            <div class="input-group">
+                <label> (Premium Key)</label>
+                <input type="text" id="premiumKeyField" class="input-field" placeholder="Generator">
+            </div>
+
+            <div class="input-group">
+                <label> (Key Status)</label>
+                <select id="keyStatus" class="input-field">
+                    <option value="active">Active </option>
+                    <option value="inactive">Inactive </option>
+                </select>
+            </div>
+
+            <div class="action-row">
+                <button class="submit-" style="border-color:#a855f7; color:#a855f7;" onclick="generateRandomKey()">Generate Random Key 🎲</button>
+                <button id="key-submit-" class="submit- -pink" onclick="savePremiumKey()">(Save Key)</button>
+            </div>
+            <div id="key-cancel-" class="cancel--text" onclick="resetKeyForm()">[ Key Reset ]</div>
+
+            <h3 style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+                <i class="fas fa-list" style="color:var(--neon-pink)"></i> (Key Devies )
+            </h3>
+            <div id="keyListBox" class="user-list-container"></div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+    // ─── কাস্টম ডায়ালগ জাভাস্ক্রিপ্ট ইঞ্জিন ───
+    function alert(message) {
+        document.getElementById('customAlertMsg').innerText = message;
+        document.getElementById('customAlertOverlay').classList.add('show');
+    }
+    function closeCustomAlert() {
+        document.getElementById('customAlertOverlay').classList.remove('show');
+    }
+
+    // --- পাটিকাল এনিমেশন কোড ---
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particlesArray;
+    const particleColors = ['rgba(0, 240, 255, 0.85)', 'rgba(255, 0, 127, 0.85)', 'rgba(57, 255, 20, 0.85)', 'rgba(255, 255, 0, 0.85)'];
+    function setCanvasSize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    setCanvasSize(); window.addEventListener('resize', setCanvasSize);
+    class Particle {
+        constructor(x, y, directionX, directionY, size, color) { this.x = x; this.y = y; this.directionX = directionX; this.directionY = directionY; this.size = size; this.color = color; }
+        draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false); ctx.shadowBlur = 12; ctx.shadowColor = this.color; ctx.fillStyle = this.color; ctx.fill(); ctx.shadowBlur = 0; }
+        update() { if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX; if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY; this.x += this.directionX; this.y += this.directionY; this.draw(); }
+    }
+    function init() {
+        particlesArray = []; let numberOfParticles = (canvas.width * canvas.height) / 7000;
+        for (let i = 0; i < numberOfParticles; i++) {
+            let size = Math.random() * 3 + 1; let x = Math.random() * (canvas.width - size * 2) + size; let y = Math.random() * (canvas.height - size * 2) + size;
+            let directionX = (Math.random() * 1.2) - 0.6; let directionY = (Math.random() * 1.2) - 0.6; let color = particleColors[Math.floor(Math.random() * particleColors.length)];
+            particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+        }
+    }
+    function animate() { requestAnimationFrame(animate); ctx.clearRect(0, 0, canvas.width, canvas.height); for (let i = 0; i < particlesArray.length; i++) particlesArray[i].update(); }
+    init(); animate();
+    // --- পাটিকাল এনিমেশন শেষ ---
+
+
+
+
+
+
+
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBbsTmEvPquvEy7gwDr2-fm0voZfgDlbvI",
+  authDomain: "YOUR_AUTH_DOMAIN_HERE",
+  databaseURL: "https://silentvipbuxx-default-rtdb.firebaseio.com",
+  projectId: "nobinpanel-21435",
+  storageBucket: "silentvipbuxx.firebasestorage.app",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID_HERE",
+  appId: "1:166334417341:android:32ebb9e398fb3e195dead4"
+};
+  
+    
+      
+   
+     
+       
+
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    let currentDeviceToken = "null";
+    let currentRgTime = "";
+
+    window.onload = function() {
+        loadUsers();
+        loadPremiumKeys();
+        
+        database.ref('settings/appupdate').on('value', (snapshot) => {
+            const data = snapshot.val();
+            if(data) {
+                document.getElementById('appVersion').value = data.version || '';
+                document.getElementById('updateLink').value = data.link || '';
+            }
+        });
+
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('liveClock').innerText = "𝐓𝐈𝐌𝐄/ 𝐀𝐌 /𝐏𝐌 " + now.toLocaleTimeString();
+        }, 1000);
+    }
+
+    function switchTab(tabName) {
+        document.getElementById('-add').classList.remove('active-menu');
+        document.getElementById('-control').classList.remove('active-menu');
+        document.getElementById('-apk').classList.remove('active-menu');
+        document.getElementById('-generator').classList.remove('active-menu');
+        
+        document.getElementById('view-add').classList.remove('active-window');
+        document.getElementById('view-control').classList.remove('active-window');
+        document.getElementById('view-apk').classList.remove('active-window');
+        document.getElementById('view-generator').classList.remove('active-window');
+
+        document.getElementById(`-${tabName}`).classList.add('active-menu');
+        document.getElementById(`view-${tabName}`).classList.add('active-window');
+    }
+
+    function updateSliderText(val) {
+        const display = document.getElementById('sliderValue');
+        const valueNum = parseInt(val);
+        if(valueNum === 11) display.innerText = "Unlimited (∞)";
+        else display.innerText = valueNum + (valueNum === 1 ? " Device" : " Devices");
+    }
+
+    function saveUser() {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const expDate = document.getElementById('expDate').value;
+        const sliderVal = parseInt(document.getElementById('deviceAccess').value);
+        const status = document.getElementById('status').value;
+        const isEditMode = document.getElementById('editMode').value === "true";
+        const oldUsername = document.getElementById('oldUsername').value.trim();
+
+        if(!username || !password || !expDate) { alert("Success"); return; }
+
+        let deviceAccessString = (sliderVal === 11) ? "∞" : sliderVal.toString();
+        const parts = expDate.split('-');
+        let formattedValidity = (parts.length === 3) ? `${parts[2]}-${parts[1]}-${parts[0]} 00:00` : expDate;
+        
+        const now = new Date();
+        const pad = n => n.toString().padStart(2, '0');
+        const formattedRgTime = currentRgTime ? currentRgTime : `${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+        const userData = { username, password, status, validity: formattedValidity, access: deviceAccessString, device: currentDeviceToken, rgtime: formattedRgTime };
+
+        if(isEditMode) {
+            if(oldUsername !== "" && oldUsername !== username) {
+                database.ref(`userinfo/${username}`).set(userData).then(() => {
+                    database.ref(`userinfo/${oldUsername}`).remove().then(() => { alert("Reset Device"); resetForm(); switchTab('control'); });
+                });
+            } else {
+                database.ref(`userinfo/${username}`).update({ password, status, validity: formattedValidity, access: deviceAccessString, device: currentDeviceToken, rgtime: formattedRgTime }).then(() => { alert("ইউজার সফলভাবে আপডেট করা হয়েছে!"); resetForm(); switchTab('control'); });
+            }
+        } else {
+            userData.device = "null";
+            database.ref(`userinfo/${username}`).set(userData).then(() => { alert("Created"); resetForm(); switchTab('control'); });
+        }
+    }
+
+    function loadUsers() {
+        database.ref('userinfo').on('value', (snapshot) => {
+            const matrixBox = document.getElementById('userMatrixBox'); matrixBox.innerHTML = "";
+            if(snapshot.exists()) {
+                snapshot.forEach((childSnapshot) => {
+                    const username = childSnapshot.key; const user = childSnapshot.val();
+                    let isExpired = false;
+                    if (user.validity) {
+                        const parts = user.validity.split(' ')[0].split('-');
+                        if(parts.length === 3) { if(new Date() > new Date(`${parts[2]}-${parts[1]}-${parts[0]}T23:59:59`)) isExpired = true; }
+                    }
+                    let statusTag = isExpired ? '<span class="status-badge badge-expired">Expired</span>' : (user.status === 'inactive' ? '<span class="status-badge badge-inactive">Inactive</span>' : '<span class="status-badge badge-active">Active</span>');
+                    let displayLimit = (user.access === "∞") ? 'Unlimited' : user.access + ' Dev';
+                    
+                    matrixBox.innerHTML = `
+                        <div class="user-card ${isExpired?'status-expired':(user.status==='inactive'?'status-inactive':'')}">
+                            <div class="card-top"><div class="card-username"><i class="fa-solid fa-user-shield" style="color:var(--neon-cyan)"></i> ${username}</div>${statusTag}</div>
+                            <div class="card-details">
+                                <div class="detail-item">Pass: <span>${user.password || 'N/A'}</span></div>
+                                <div class="detail-item">Device: <span>${displayLimit}</span></div>
+                            </div>
+                            <div class="card-buttons">
+                                <button class="action- -edit" onclick="editUser('${username}', '${user.password||''}', '${user.validity||''}', '${user.status||'active'}', '${user.access||'1'}', '${user.device||'null'}', '${user.rgtime||''}')">Edit</button>
+                                <button class="action- -delete" onclick="deleteUser('${username}')">Delete</button>
+                            </div>
+                        </div>` + matrixBox.innerHTML;
+                });
+            } else matrixBox.innerHTML = '<div style="color:rgba(255,255,255,0.2); text-align:center; padding:30px;">Not Device</div>';
+        });
+    }
+
+    function editUser(username, password, validity, status, access, deviceToken, rgTime) {
+        document.getElementById('editMode').value = "true"; document.getElementById('oldUsername').value = username;
+        currentDeviceToken = deviceToken; currentRgTime = rgTime;
+        document.getElementById('username').value = username; document.getElementById('password').value = password;
+        if(validity) { const parts = validity.split(' ')[0].split('-'); if(parts.length === 3) document.getElementById('expDate').value = `${parts[2]}-${parts[1]}-${parts[0]}`; }
+        let sliderPos = (access === "∞") ? 11 : (parseInt(access) || 1);
+        document.getElementById('deviceAccess').value = sliderPos; updateSliderText(sliderPos);
+        document.getElementById('status').value = status;
+        document.getElementById('form-title').innerHTML = '<i class="fas fa-user-gear" style="color:var(--neon-cyan)"></i> User Update System ';
+        document.getElementById('submit-').innerHTML = 'Save';
+        document.getElementById('cancel-').style.display = "block"; switchTab('add');
+    }
+
+    function deleteUser(username) { 
+        // এর ডায়ালগ বক্সে ব্রাউজার কনফার্মেশন রাখা হয়েছে যেন ভুলবশত ডিলিট না হয়
+        if(confirm(`Delete "${username}" This Device ?`)) {
+            database.ref(`userinfo/${username}`).remove().then(() => {
+                alert("Delete");
+            });
+        } 
+    }
+    
+    function saveApp() {
+        const version = document.getElementById('appVersion').value.trim(); const link = document.getElementById('updateLink').value.trim();
+        if(!version || !link) { alert("Success"); return; }
+        database.ref('settings/appupdate').update({ version, link }).then(() => alert("আপডেট সেভ হয়েছে!"));
+    }
+
+    function resetForm() {
+        document.getElementById('editMode').value = "false"; document.getElementById('oldUsername').value = "";
+        currentDeviceToken = "null"; currentRgTime = ""; document.getElementById('username').value = ""; document.getElementById('password').value = "";
+        document.getElementById('expDate').value = ""; document.getElementById('deviceAccess').value = "1"; updateSliderText(1);
+        document.getElementById('status').value = "active"; document.getElementById('form-title').innerHTML = '<i class="fas fa-user-plus" style="color:var(--neon-cyan)"></i> নতুন ভিআইপি ইউজার তৈরি করুন';
+        document.getElementById('submit-').innerHTML = 'সংরক্ষণ করুন (Save)'; document.getElementById('cancel-').style.display = "none";
+    }
+
+    // ==========================================================
+    // ৪ (PREMIUM KEY DATABASE)
+    // ==========================================================
+    
+    function generateRandomKey() {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; let randomStr = "";
+        for (let i = 0; i < 6; i++) randomStr += chars.charAt(Math.floor(Math.random() * chars.length));
+        document.getElementById('premiumKeyField').value = "HX-CORP-CHEAT-" + randomStr;
+    }
+
+    function savePremiumKey() {
+        const keyVal = document.getElementById('premiumKeyField').value.trim();
+        const keyStatus = document.getElementById('keyStatus').value;
+        const isKeyEditMode = document.getElementById('keyEditMode').value === "true";
+        const oldKeyId = document.getElementById('oldKeyId').value;
+
+        if(!keyVal) { alert(" (Success) "); return; }
+
+        const cleanKeyId = keyVal.replace(/[.#$/\[\]]/g, "-");
+        const keyData = { keyValue: keyVal, status: keyStatus };
+
+        if(isKeyEditMode) {
+            if(oldKeyId !== cleanKeyId) {
+                database.ref(`premium_keys/${cleanKeyId}`).set(keyData).then(() => {
+                    database.ref(`premium_keys/${oldKeyId}`).remove().then(() => {
+                        alert("প্রিমিয়াম কি আপডেট হয়েছে! 🔑"); resetKeyForm();
+                    });
+                });
+            } else {
+                database.ref(`premium_keys/${cleanKeyId}`).update({ status: keyStatus }).then(() => {
+                    alert("কী স্ট্যাটাস আপডেট হয়েছে! 🔑"); resetKeyForm();
+                });
+            }
+        } else {
+            database.ref(`premium_keys/${cleanKeyId}`).set(keyData).then(() => {
+                alert("Generated"); resetKeyForm();
+            });
+        }
+    }
+
+    function copyToClipboard(textToCopy) {
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            alert("কী সফলভাবে কপি হয়েছে: " + textToCopy + " 📋");
+        }).catch(err => {
+            const dummy = document.createElement("textarea");
+            document.body.appendChild(dummy);
+            dummy.value = textToCopy;
+            dummy.select();
+            document.execCommand("copy");
+            document.body.removeChild(dummy);
+            alert("কী সফলভাবে কপি হয়েছে: " + textToCopy + " 📋");
+        });
+    }
+
+    function loadPremiumKeys() {
+        database.ref('premium_keys').on('value', (snapshot) => {
+            const keyListBox = document.getElementById('keyListBox');
+            keyListBox.innerHTML = "";
+            
+            if(snapshot.exists()) {
+                snapshot.forEach((childSnapshot) => {
+                    const keyId = childSnapshot.key;
+                    const keyData = childSnapshot.val();
+                    
+                    let statusTag = (keyData.status === 'inactive') ? '<span class="status-badge badge-inactive">Inactive</span>' : '<span class="status-badge badge-active">Active</span>';
+                    
+                    const cardHtml = `
+                        <div class="user-card ${keyData.status === 'inactive' ? 'status-inactive' : ''}">
+                            <div class="card-top">
+                                <div class="card-username" style="color:var(--neon-pink);"><i class="fas fa-key"></i> ${keyData.keyValue}</div>
+                                ${statusTag}
+                            </div>
+                            <div class="card-buttons">
+                                <button class="action- -copy" onclick="copyToClipboard('${keyData.keyValue}')"><i class="fas fa-copy"></i> Copy</button>
+                                <button class="action- -edit" onclick="editPremiumKey('${keyId}', '${keyData.keyValue}', '${keyData.status}')">Edit/Toggle</button>
+                                <button class="action- -delete" onclick="deletePremiumKey('${keyId}')">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                    keyListBox.innerHTML = cardHtml + keyListBox.innerHTML;
+                });
+            } else {
+                keyListBox.innerHTML = '<div style="color:rgba(255,255,255,0.2); text-align:center; padding:20px;">Not Device</div>';
+            }
+        });
+    }
+
+    function editPremiumKey(keyId, keyValue, status) {
+        document.getElementById('keyEditMode').value = "true";
+        document.getElementById('oldKeyId').value = keyId;
+        document.getElementById('premiumKeyField').value = keyValue;
+        document.getElementById('keyStatus').value = status;
+
+        document.getElementById('key-form-title').innerHTML = '<i class="fas fa-key" style="color:var(--neon-cyan)"></i> Key  System';
+        document.getElementById('key-submit-').innerHTML = ' ()';
+        document.getElementById('key-cancel-').style.display = "block";
+    }
+
+    function deletePremiumKey(keyId) {
+        if(confirm("Delete This Device")) {
+            database.ref(`premium_keys/${keyId}`).remove().then(() => {
+                alert("Deleted");
+            });
+        }
+    }
+
+    function resetKeyForm() {
+        document.getElementById('keyEditMode').value = "false";
+        document.getElementById('oldKeyId').value = "";
+        document.getElementById('premiumKeyField').value = "";
+        document.getElementById('keyStatus').value = "active";
+        document.getElementById('key-form-title').innerHTML = '<i class="fas fa-key" style="color:var(--neon-pink)"></i> KEY GENERATOR SYSTEM';
+        document.getElementById('key-submit-').innerHTML = '(Save Key)';
+        document.getElementById('key-cancel-').style.display = "none";
+    }
+</script>
+</body>
+</html>
